@@ -13,13 +13,6 @@ use PHPUnit\Framework\TestCase;
 final class HandTest extends TestCase
 {
     #[Test]
-    public function createFromDeck(): void
-    {
-        [$hand] = HandStub::deal();
-        self::assertCount(13, $hand->getCards());
-    }
-
-    #[Test]
     public function cannotCreateStartingHandWithLessThan13Cards(): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -74,23 +67,12 @@ final class HandTest extends TestCase
     }
 
     #[Test]
-    public function validHands(): void
-    {
-        self::assertTrue(HandStub::isValid('6s'));
-        self::assertTrue(HandStub::isValid('6s,4h,3s'));
-        self::assertTrue(HandStub::isValid('6sr'));
-        self::assertTrue(HandStub::isValid('6sr,4hb'));
-        self::assertFalse(HandStub::isValid('6'));
-        self::assertFalse(HandStub::isValid('6sr4'));
-    }
-
-    #[Test]
     public function cannotPlayCardNotPresentInHand(): void
     {
         $hand = HandStub::createFromString('6s,4h,3s,Td,6c,3d,3h,Kc,Qc,Tc,7d,2c,6d');
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Card 5d not present in hand (6s,4h,3s,Td,6c,3d,3h,Kc,Qc,Tc,7d,2c,6d).');
-        $hand->play(Card::fromRankSuit('5d'));
+        $_ = $hand->play(Card::fromRankSuit('5d'));
     }
 
     #[Test]
@@ -109,7 +91,7 @@ final class HandTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Card As not present in hand (As).');
-        $hand->play(new Card(Rank::Ace, Suit::Spades, CardBack::Blue));
+        $_ = $hand->play(new Card(Rank::Ace, Suit::Spades, CardBack::Blue));
     }
 
     #[Test]
@@ -284,7 +266,7 @@ final class HandTest extends TestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Card 5d not present in hand (6s,4h).');
-        $hand->playMany([Card::fromRankSuit('6s'), Card::fromRankSuit('5d')]);
+        $_ = $hand->playMany([Card::fromRankSuit('6s'), Card::fromRankSuit('5d')]);
     }
 
     #[Test]

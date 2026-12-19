@@ -267,17 +267,17 @@ use Garak\Card\Rank;
 use Garak\Card\Suit;
 
 $cards = Cards::fromString('As,Kd,Ad,wb,2c');
-count($cards);                          // 5
-$cards->has(Card::fromRankSuit('Kd'));  // true
-$cards->hasSuit(Suit::Hearts);          // false
-$cards->ofRank(Rank::Ace);              // As,Ad
-$cards->regular();                      // As,Kd,Ad,2c (no jokers)
-$cards->groupBySuit();                  // ['s' => As, 'd' => Kd,Ad, 'b' => wb, 'c' => 2c]
-$cards->groupByRank()[Rank::Ace->value]; // As,Ad
-$cards->with(Card::fromRankSuit('3c')); // a new list with the card appended
-$cards->without(Card::fromRankSuit('wb'));
-$cards->sort(new CardComparator());
-$cards->regular()->sum(CardValues::aceHigh()); // 14 + 13 + 14 + 2
+count($cards);                                        // 5
+$cards->has(Card::fromRankSuit('Kd'));                // true
+$cards->hasSuit(Suit::Hearts);                        // false
+$aces = $cards->ofRank(Rank::Ace);                    // As,Ad
+$regular = $cards->regular();                         // As,Kd,Ad,2c (no jokers)
+$cards->groupBySuit();                                // ['s' => As, 'd' => Kd,Ad, 'b' => wb, 'c' => 2c]
+$cards->groupByRank()[Rank::Ace->value];              // As,Ad
+$more = $cards->with(Card::fromRankSuit('3c'));       // As,Kd,Ad,wb,2c,3c ($cards is unchanged)
+$noJoker = $cards->without(Card::fromRankSuit('wb')); // As,Kd,Ad,2c
+$sorted = $cards->sort(new CardComparator());         // 2c,Kd,Ad,As,wb
+$cards->regular()->sum(CardValues::aceHigh());        // 14 + 13 + 14 + 2
 ```
 
 `Hand::toCards()` and `Pile::toCards()` give the same helpers on hands and piles.
@@ -335,7 +335,7 @@ $order->highest($cards);                // the highest card of a list
 
 SuitOrder::standard(); // clubs, diamonds, hearts, spades
 
-$values = CardValues::aceHigh();  // 2 to 14, the former Rank::getInt()
+$values = CardValues::aceHigh();  // 2 to 14
 $values = CardValues::aceLow();   // 1 to 13
 $values = new CardValues(['A' => 11, '3' => 10, 'K' => 4, 'Q' => 3, 'J' => 2], default: 0); // by rank
 $values = (new CardValues(default: 0))->withCard(Card::fromRankSuit('Qs'), 13);          // a single card
@@ -413,97 +413,25 @@ $hand->toHiddenString();                     // "??r,??r,??r"
 
 `Hand`, `Pile` and `Cards` all have it.
 
-## Upgrading to version 0.13 (preparing for 1.0)
+## Upgrading to version 1.0
 
-Version 0.13 is backward compatible. It deprecates what will be removed or changed in 1.0:
+PHP 8.3 or later is required.
 
-| Deprecated | Replacement |
+What 0.13 deprecated is removed:
+
+| Removed | Replacement |
 |---|---|
-| `Rank::getInt()` | `CardValues::aceHigh()->ofRank()` for the same numbers, or a `RankOrder` to compare ranks |
+| `Rank::getInt()` | `CardValues::aceHigh()->withRank(Rank::Joker, -1)->ofRank()` for the same numbers (without `withRank()`, the joker throws), or a `RankOrder` to compare ranks |
 | `Suit::getInt()` | a `SuitOrder` |
 | `Hand::deal()` | a `Deck`, then `Pile::drawMany()` for each hand |
 | `Hand::isValid()` | `Cards::fromString()`, catching its exceptions |
 | `HandsTrick` | your own evaluator, with a `CardValues` or a `RankOrder` |
-| `Rank::getValue()`, `Suit::getName()` | `->value` (deprecated since 0.9) |
+| `Rank::getValue()`, `Suit::getName()` | `->value` |
 
-Also note, for 1.0:
+Methods returning a changed copy are marked `#[\NoDiscard]`: `Hand::add()`, `addMany()`, `play()`, `playMany()`,
+the `Cards` methods returning cards, the `with*()` methods of `CardComparator` and `CardValues`,
+`CardComparator::sort()` and `Deck::shuffle()`.
+On PHP 8.5 or later, calling one of them without using the result raises a warning: it is almost always a bug,
+since the original object is left unchanged. Cast the call to `(void)` if you really mean to ignore it.
 
-* `Hand::add()` and `Hand::play()` will reindex the cards of the new hand (keys will be `0`, `1`, ...), like `Pile` already does.
-  Do not rely on the keys of `Hand::getCards()`.
-* The abstract constructor of `Hand`, with its `$checking` and `$sorting` callables, will be replaced by a concrete one
-  with two overridable hooks: `check()` (throw on an invalid starting hand) and `compare()` (a comparator, see `CardComparator`).
-  Subclasses will no longer need to copy the constructor. Start moving your sorting logic to a `CardComparator` now.
-* `CardsTrick::getWinningCard()` is no longer abstract: if your subclass implements the usual rule, you can drop the override.
-
-## Upgrading from version 0.11
-
-`Hand::add()` and `Hand::play()` no longer pass the current hand's sorting callback to the new hand.
-Your constructor is called with `null` for `$sorting` and must provide the default sorter itself.
-This was needed because a sorter defined as a closure bound to `$this` kept sorting the old hand instead of the new one.
-Pass a callback explicitly as the second argument if you need a different sorter for the new hand.
-
-`Suit::toText()` and `Card::toText()` no longer throw a `LogicException` for jokers.
-They return the raw value instead (e.g. `wb` for the black joker).
-
-## Upgrading from version 0.8
-
-`Rank` and `Suit` have been converted from regular classes to backed enums.
-The following breaking changes apply.
-
-### Instantiation
-
-| Before | After |
-|---|---|
-| `new Rank('A')` | `Rank::Ace` |
-| `new Rank('T')` | `Rank::Ten` |
-| `new Suit('s')` | `Suit::Spades` |
-| `new Suit('h')` | `Suit::Hearts` |
-
-When you only have a string at runtime (e.g. from user input or persistence), use the enum's `from()` factory:
-
-```php
-$rank = Rank::from('A');  // Rank::Ace
-$suit = Suit::from('s');  // Suit::Spades
-```
-
-### Invalid values
-
-Previously invalid values threw `\InvalidArgumentException`.
-They now throw `\ValueError` (the standard PHP exception for invalid enum values):
-
-```php
-// Before
-try {
-    new Rank('X');
-} catch (\InvalidArgumentException $e) { ... }
-
-// After
-try {
-    Rank::from('X');
-} catch (\ValueError $e) { ... }
-```
-
-Use `Rank::tryFrom('X')` / `Suit::tryFrom('X')` to get `null` instead of an exception.
-
-### Iterating over all ranks or suits
-
-The public static arrays `Rank::$ranks` and `Suit::$suits` have been removed.
-Use the standard enum `cases()` method instead:
-
-```php
-// Before
-foreach (Rank::$ranks as $symbol => $intValue) { ... }
-foreach (Suit::$suits as $symbol => $unicodeChar) { ... }
-
-// After
-foreach (Rank::cases() as $rank) {
-    $symbol   = $rank->value;    // e.g. 'A'
-    $intValue = $rank->getInt(); // e.g. 14
-}
-foreach (Suit::cases() as $suit) {
-    $symbol    = $suit->value;      // e.g. 's'
-    $unicodeChar = $suit->toText(); // e.g. '♠'
-}
-```
-
-`Suit::$jokerColors` has also been removed; joker suits are now `Suit::BlackJoker` and `Suit::RedJoker`.
+For upgrades from versions before 0.13, see the [0.13 README](https://github.com/garak/card/blob/v0.13.1/README.md#upgrading-to-version-013-preparing-for-10).

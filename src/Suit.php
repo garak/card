@@ -19,12 +19,6 @@ enum Suit: string
         };
     }
 
-    #[\Deprecated('Call $suit->value directly')]
-    public function getName(): string
-    {
-        return $this->value;
-    }
-
     public function toUnicode(): string
     {
         return match ($this) {
@@ -44,21 +38,6 @@ enum Suit: string
             self::Hearts => '♥',
             self::Spades => '♠',
             default => throw new \LogicException(\sprintf('Suit %s has no symbol.', $this->value)),
-        };
-    }
-
-    /**
-     * @deprecated use a SuitOrder to compare suits
-     */
-    #[\Deprecated('Use a SuitOrder to compare suits')]
-    public function getInt(): int
-    {
-        return match ($this) {
-            self::Clubs => 1,
-            self::Diamonds => 2,
-            self::Hearts => 4,
-            self::Spades => 8,
-            self::BlackJoker, self::RedJoker => -1,
         };
     }
 

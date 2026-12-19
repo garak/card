@@ -10,13 +10,14 @@
         }
     ],
     "require": {
-        "php": "^8.2",
-        "symfony/polyfill-php84": "^1.37"
+        "php": "^8.3",
+        "symfony/polyfill-php84": "^1.43",
+        "symfony/polyfill-php85": "^1.44"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^11.5 || ^12.5 || ^13.1"
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^12.5 || ^13.5"
     },
     "extra": {
         "branch-alias": {

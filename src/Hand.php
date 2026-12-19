@@ -31,25 +31,6 @@ abstract class Hand implements \Countable, \Stringable
         ?callable $sorting = null
     );
 
-    /**
-     * @deprecated since 0.13, to be removed in 1.0: it only deals 13 cards of a single deck to 4 hands.
-     *             Use a Deck, then Pile::drawMany() for each hand.
-     *
-     * @return array<int, static>
-     */
-    #[\Deprecated('Use a Deck, then Pile::drawMany() for each hand')]
-    public static function deal(?callable $check = null, ?callable $sort = null): array
-    {
-        $deck = Card::getDeck(true);
-        $cards = \array_chunk($deck, 13);
-        $hands = [];
-        foreach ($cards as $handCards) {
-            $hands[] = new static($handCards, true, $check, $sort);
-        }
-
-        return $hands;
-    }
-
     public static function createFromString(string $cards, bool $starting = true, ?callable $check = null, ?callable $sort = null): static
     {
         return new static(Cards::fromString($cards)->toArray(), $starting, $check, $sort);
@@ -127,15 +108,6 @@ abstract class Hand implements \Countable, \Stringable
         return $this->cards[$key];
     }
 
-    /**
-     * @deprecated since 0.13, to be removed in 1.0: it only checks the shape of the string, use Cards::fromString() and catch its exceptions
-     */
-    #[\Deprecated('Use Cards::fromString() and catch its exceptions')]
-    public static function isValid(string $cards): bool
-    {
-        return \in_array(\strlen($cards), [2, 3], true) || \strpos($cards, ',') > 0;
-    }
-
     public function has(Card $card): bool
     {
         return \array_any($this->cards, static fn (Card $c): bool => $card->isEqual($c));
@@ -165,6 +137,7 @@ abstract class Hand implements \Countable, \Stringable
     /**
      * Returns a new hand with the given card added.
      */
+    #[\NoDiscard]
     public function add(Card $card, ?callable $sort = null): static
     {
         return $this->addMany([$card], $sort);
@@ -175,6 +148,7 @@ abstract class Hand implements \Countable, \Stringable
      *
      * @param iterable<Card> $cards
      */
+    #[\NoDiscard]
     public function addMany(iterable $cards, ?callable $sort = null): static
     {
         $handCards = $this->cards;
@@ -190,6 +164,7 @@ abstract class Hand implements \Countable, \Stringable
      *
      * @throws \InvalidArgumentException if the card is not in hand
      */
+    #[\NoDiscard]
     public function play(Card $card, ?callable $sort = null): static
     {
         return $this->playMany([$card], $sort);
@@ -202,6 +177,7 @@ abstract class Hand implements \Countable, \Stringable
      *
      * @throws \InvalidArgumentException if a card is not in hand
      */
+    #[\NoDiscard]
     public function playMany(iterable $cards, ?callable $sort = null): static
     {
         $handCards = $this->cards;

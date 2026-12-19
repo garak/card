@@ -112,7 +112,7 @@ class Pile implements \Countable, \Stringable
      */
     public function top(): ?Card
     {
-        return $this->cards[\count($this->cards) - 1] ?? null;
+        return \array_last($this->cards);
     }
 
     /**

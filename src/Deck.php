@@ -98,6 +98,7 @@ final readonly class Deck implements \Countable
      *
      * @return list<Card>
      */
+    #[\NoDiscard]
     public function shuffle(?Randomizer $randomizer = null): array
     {
         return ($randomizer ?? new Randomizer())->shuffleArray($this->getCards());
