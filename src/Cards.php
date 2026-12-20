@@ -89,12 +89,12 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
 
     public function first(): ?Card
     {
-        return $this->cards[0] ?? null;
+        return \array_first($this->cards);
     }
 
     public function last(): ?Card
     {
-        return $this->cards[\count($this->cards) - 1] ?? null;
+        return \array_last($this->cards);
     }
 
     public function has(Card $card): bool
@@ -128,6 +128,7 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
         return \array_any($this->cards, static fn (Card $c): bool => $c->getRank()->isEqual($rank));
     }
 
+    #[\NoDiscard]
     public function with(Card ...$cards): self
     {
         return new self([...$this->cards, ...$cards]);
@@ -138,6 +139,7 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
      *
      * @throws \InvalidArgumentException if a card is not present
      */
+    #[\NoDiscard]
     public function without(Card ...$cards): self
     {
         $remaining = $this->cards;
@@ -153,16 +155,19 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
     /**
      * @param callable(Card): bool $callback
      */
+    #[\NoDiscard]
     public function filter(callable $callback): self
     {
         return new self(\array_filter($this->cards, $callback));
     }
 
+    #[\NoDiscard]
     public function ofSuit(Suit $suit): self
     {
         return $this->filter(static fn (Card $c): bool => $c->getSuit()->isEqual($suit));
     }
 
+    #[\NoDiscard]
     public function ofRank(Rank $rank): self
     {
         return $this->filter(static fn (Card $c): bool => $c->getRank()->isEqual($rank));
@@ -171,11 +176,13 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
     /**
      * The cards that are not jokers.
      */
+    #[\NoDiscard]
     public function regular(): self
     {
         return $this->filter(static fn (Card $c): bool => !$c->isJoker());
     }
 
+    #[\NoDiscard]
     public function jokers(): self
     {
         return $this->filter(static fn (Card $c): bool => $c->isJoker());
@@ -205,6 +212,7 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
     /**
      * @param callable(Card, Card): int $comparator e.g. a CardComparator
      */
+    #[\NoDiscard]
     public function sort(callable $comparator): self
     {
         $cards = $this->cards;
@@ -218,6 +226,7 @@ final readonly class Cards implements \Countable, \IteratorAggregate, \Stringabl
         return $values->sum($this->cards);
     }
 
+    #[\NoDiscard]
     public function merge(self $other): self
     {
         return new self([...$this->cards, ...$other->cards]);

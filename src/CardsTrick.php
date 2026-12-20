@@ -26,9 +26,7 @@ abstract class CardsTrick
      */
     public function getLedSuit(): ?Suit
     {
-        $first = \array_key_first($this->cards);
-
-        return null === $first ? null : $this->cards[$first]->getSuit();
+        return \array_first($this->cards)?->getSuit();
     }
 
     /**

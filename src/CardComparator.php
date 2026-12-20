@@ -33,26 +33,31 @@ final readonly class CardComparator
         $this->suitOrder = $suitOrder ?? SuitOrder::standard();
     }
 
+    #[\NoDiscard]
     public function withRankOrder(RankOrder $rankOrder): self
     {
         return new self($rankOrder, $this->suitOrder, $this->suitFirst, $this->trump, $this->descending);
     }
 
+    #[\NoDiscard]
     public function withSuitOrder(SuitOrder $suitOrder): self
     {
         return new self($this->rankOrder, $suitOrder, $this->suitFirst, $this->trump, $this->descending);
     }
 
+    #[\NoDiscard]
     public function withSuitFirst(bool $suitFirst = true): self
     {
         return new self($this->rankOrder, $this->suitOrder, $suitFirst, $this->trump, $this->descending);
     }
 
+    #[\NoDiscard]
     public function withTrump(?Suit $trump): self
     {
         return new self($this->rankOrder, $this->suitOrder, $this->suitFirst, $trump, $this->descending);
     }
 
+    #[\NoDiscard]
     public function withDescending(bool $descending = true): self
     {
         return new self($this->rankOrder, $this->suitOrder, $this->suitFirst, $this->trump, $descending);
@@ -85,6 +90,7 @@ final readonly class CardComparator
      *
      * @return list<Card>
      */
+    #[\NoDiscard]
     public function sort(array $cards): array
     {
         $cards = \array_values($cards);

@@ -100,7 +100,7 @@ final class CardsTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Card 2c not present in As,Kd.');
-        Cards::fromString('As,Kd')->without(Card::fromRankSuit('2c'));
+        $_ = Cards::fromString('As,Kd')->without(Card::fromRankSuit('2c'));
     }
 
     #[Test]

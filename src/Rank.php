@@ -24,36 +24,6 @@ enum Rank: string
         return $this->value;
     }
 
-    #[\Deprecated('Call $rank->value directly')]
-    public function getValue(): string
-    {
-        return $this->value;
-    }
-
-    /**
-     * @deprecated use CardValues::aceHigh()->ofRank() for the same numbers, or a RankOrder to compare ranks
-     */
-    #[\Deprecated('Use CardValues::aceHigh()->ofRank() for the same numbers, or a RankOrder to compare ranks')]
-    public function getInt(): int
-    {
-        return [
-            '2' => 2,
-            '3' => 3,
-            '4' => 4,
-            '5' => 5,
-            '6' => 6,
-            '7' => 7,
-            '8' => 8,
-            '9' => 9,
-            'T' => 10,
-            'J' => 11,
-            'Q' => 12,
-            'K' => 13,
-            'A' => 14,
-            'w' => -1,
-        ][$this->value];
-    }
-
     public function isJoker(): bool
     {
         return self::Joker === $this;

@@ -51,6 +51,7 @@ final readonly class CardValues
         return self::fromRankOrder(RankOrder::aceLow(), 1);
     }
 
+    #[\NoDiscard]
     public function withRank(Rank $rank, int $value): self
     {
         return new self(\array_replace($this->byRank, [$rank->value => $value]), $this->byCard, $this->default);
@@ -59,11 +60,13 @@ final readonly class CardValues
     /**
      * Sets the value of a single card (whatever its back), overriding the value of its rank.
      */
+    #[\NoDiscard]
     public function withCard(Card $card, int $value): self
     {
         return new self($this->byRank, [...$this->byCard, $card->toString() => $value], $this->default);
     }
 
+    #[\NoDiscard]
     public function withDefault(?int $default): self
     {
         return new self($this->byRank, $this->byCard, $default);

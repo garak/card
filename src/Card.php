@@ -9,7 +9,7 @@ final readonly class Card implements \Stringable
     /**
      * Placeholder for the rank and suit of a card seen from its back, see toHiddenString().
      */
-    public const HIDDEN = '??';
+    public const string HIDDEN = '??';
 
     public function __construct(
         private Rank $rank,
